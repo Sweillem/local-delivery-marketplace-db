@@ -91,5 +91,5 @@ The project description and lecture handouts belong to the course instructors an
 
 ## Author
 
-**Ahmed** — [@Ahmed360-coder](https://github.com/Ahmed360-coder)
+**Ahmed Sweillem** — [@Sweillem](https://github.com/Sweillem)
 Responsible for the database layer: schema creation and teardown, zone management, business moderation (suspend/reinstate) and the zone and revenue reports.
