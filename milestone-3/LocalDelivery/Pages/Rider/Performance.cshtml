@@ -1,0 +1,26 @@
+@page
+@model LocalDelivery.Pages.Rider.PerformanceModel
+@{ ViewData["Title"] = "My performance"; var e = Model.Earnings; var r = Model.Rating; var max = Model.Timed.Count == 0 ? 0 : Model.Timed.Max(h => h.I("tracking_time")); }
+<h1>How much did I earn, how fast am I, and how am I rated?</h1>
+<partial name="_Period" model='(Model.From, Model.To)' />
+@if (Model.From <= Model.To)
+{
+    <p class="answer">You earned <b>@Ui.Money(e.D("total_earnings"))</b> for @(e.I("completed_deliveries") == 1 ? "1 delivery" : e.I("completed_deliveries") + " deliveries")@(Model.Avg is { } a ? $", taking {Ui.Num(a)} minutes on average" : "").@(r.I("ratings_count") == 0 ? " Nobody has rated you yet." : $" Customers rate you {r.D("avg_rating"):0.0} out of 5.")</p>
+    <div class="stats">
+        <div class="stat"><b>@Ui.Money(e.D("total_earnings"))</b><span>earned (80% of the fees)</span></div>
+        <div class="stat"><b>@Ui.Money(e.D("total_delivery_fees"))</b><span>delivery fees</span></div>
+        <div class="stat"><b>@e.I("completed_deliveries")</b><span>completed deliveries</span></div>
+        <div class="stat"><b>@(Model.Avg is { } v ? Ui.Num(v) + " min" : "—")</b><span>average from pick-up to door</span></div>
+    </div>
+    <div class="split">
+        <section class="card"><h2>Delivery history</h2>
+        @if (Model.History.Count == 0) { <p class="muted">No finished deliveries in this period. Choose a longer one.</p> }
+        else
+        {
+            <div class="tablewrap"><table><thead><tr><th>Order</th><th>Business</th><th>Status</th><th>Assigned</th><th>Picked up</th><th>Delivered</th><th>Time</th></tr></thead><tbody>
+            @foreach (var h in Model.History) { <tr><td>#@h.I("order_id")</td><td>@h.S("business_name")</td><td>@Ui.Badge(h.S("status"))</td><td>@Ui.Stamp(h.Dt("assigned_at"))</td><td>@Ui.Stamp(h.Dt("picked_up_at"))</td><td>@Ui.Stamp(h.Dt("delivered_at"))</td><td>@if (h.Null("tracking_time")) { <span class="muted">—</span> } else { @Ui.Bar(h.I("tracking_time"), max, Ui.Duration(h.I("tracking_time"))) }</td></tr> }
+            </tbody></table></div>
+        }</section>
+        <section class="card"><h2>My ratings, all time</h2>@if (r.I("ratings_count") == 0) { <p class="muted">No ratings yet.</p> } else { <p class="bigrate">@Ui.Icon("star")@r.D("avg_rating").ToString("0.0")</p><p class="muted">@Ui.Plural(r.I("ratings_count"), "rating")</p> @Ui.StarBreakdown(r) }</section>
+    </div>
+}

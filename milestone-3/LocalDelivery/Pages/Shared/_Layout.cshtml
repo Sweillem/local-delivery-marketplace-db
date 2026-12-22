@@ -1,0 +1,86 @@
+@using System.Security.Claims
+@{
+    var role = User.FindFirstValue(ClaimTypes.Role);
+    var me = ViewData["Me"] as Row;
+    var path = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    var isSuper = me?.S("role") == "Super Admin";
+    var cartCount = ViewData["CartCount"] as int? ?? 0;
+    string Parent(string p) => p switch { "/Customer/Business" => "/Customer/Browse", "/Customer/Checkout" => "/Customer/Cart", "/Customer/Order" => "/Customer/Orders", _ => p };
+    string Cur(string url) => Parent(path) == url ? "page" : null;
+    (string Group, (string Url, string Text, string Icon)[] Links)[] groups = role switch
+    {
+        "Admin" => new[]
+        {
+            ("", new[] { ("/Admin/Index", "Dashboard", "home") }),
+            ("Governance", new[] { ("/Admin/Approvals", "Approvals", "shield"), ("/Admin/Businesses", "Businesses", "store"), ("/Admin/Vouchers", "Vouchers", "ticket"), ("/Admin/Blacklist", "Blacklist", "ban") }
+                .Concat(isSuper ? new[] { ("/Admin/Admins", "Admins", "users") } : Array.Empty<(string, string, string)>()).ToArray()),
+            ("Insights", new[] { ("/Admin/Zones", "Zones", "map"), ("/Admin/Compare", "Zone comparison", "scale"), ("/Admin/Revenue", "Daily revenue", "cash"), ("/Admin/Riders", "Riders", "scooter"), ("/Admin/Market", "Market", "chart") }),
+        },
+        "Partner" => new[] { ("", new[] { ("/Partner/Index", "My business", "store"), ("/Partner/Products", "My products", "box"), ("/Partner/Performance", "Performance", "chart") }) },
+        "Rider" => new[] { ("", new[] { ("/Rider/Index", "Home", "home"), ("/Rider/Deliveries", "Active deliveries", "scooter"), ("/Rider/Performance", "My performance", "chart") }) },
+        _ => Array.Empty<(string, (string, string, string)[])>(),
+    };
+    var flash = TempData["flash"] as string;
+    var kind = TempData["flashKind"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] · Ma3akOrder</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body class="@(role is null ? "guest" : role == "Customer" ? "shop" : "desk") role-@(role?.ToLowerInvariant() ?? "none")">
+<a class="skip" href="#main">Skip to content</a>
+@if (role == "Customer")
+{
+    <header class="shopbar"><div class="wrap">
+        <a class="logo" asp-page="/Customer/Index"><partial name="_Logo" /></a>
+        <a class="addr" asp-page="/Customer/Addresses">@Ui.Icon("pin")<span><small>Deliver to</small><b>@(me?.Null("active_address") != false ? "Add an address" : me.S("active_address"))</b></span></a>
+        <form class="find" method="get" asp-page="/Customer/Browse" role="search">@Ui.Icon("search")<input name="q" maxlength="100" placeholder="Search restaurants and pharmacies" aria-label="Search for a business by name" required></form>
+        <nav class="links" aria-label="Main"><a asp-page="/Customer/Orders" aria-current="@Cur("/Customer/Orders")">Orders</a><a asp-page="/Customer/Favorites" aria-current="@Cur("/Customer/Favorites")">Favorites</a><a asp-page="/Customer/Cards" aria-current="@Cur("/Customer/Cards")">Cards</a></nav>
+        <a class="cartbtn" asp-page="/Customer/Cart" aria-label="My cart, @cartCount items">@Ui.Icon("cart")<b>@cartCount</b></a>
+        <form method="post" asp-page="/Logout"><button class="btn quiet sm">Log out</button></form>
+    </div></header>
+    <nav class="tabs" aria-label="Main, mobile">
+        @foreach (var (url, text, icon) in new[] { ("/Customer/Index", "Home", "home"), ("/Customer/Browse", "Browse", "search"), ("/Customer/Cart", "Cart", "cart"), ("/Customer/Orders", "Orders", "receipt"), ("/Customer/Favorites", "Favorites", "heart") })
+        {
+            <a asp-page="@url" aria-current="@Cur(url)">@Ui.Icon(icon)<span>@text</span></a>
+        }
+    </nav>
+}
+else if (role is not null)
+{
+    <aside class="side">
+        <div class="brandrow"><a class="logo" asp-page="/@role/Index"><partial name="_Logo" /></a><span class="rolechip">@role</span></div>
+        <nav aria-label="Main">
+            @foreach (var (group, links) in groups)
+            {
+                @if (group != "") { <p class="grp">@group</p> }
+                @foreach (var (url, text, icon) in links) { <a asp-page="@url" aria-current="@Cur(url)">@Ui.Icon(icon)<span>@text</span></a> }
+            }
+        </nav>
+    </aside>
+    <header class="deskbar"><span class="avatar" aria-hidden="true">@(User.Identity.Name?[..1].ToUpperInvariant())</span><span class="signed"><b>@User.Identity.Name</b><small>@(role == "Admin" ? me?.S("role") : role)</small></span>
+        <form method="post" asp-page="/Logout"><button class="btn quiet sm">Log out</button></form></header>
+}
+<main id="main">
+    @if (flash is not null)
+    {
+        <div class="flash @kind" role="@(kind == "ok" ? "status" : "alert")">@Ui.Icon(kind == "ok" ? "check" : "alert")<span>@flash</span><button type="button" class="x" data-dismiss aria-label="Dismiss message">@Ui.Icon("x")</button></div>
+    }
+    @if (role == "Customer" && me?.S("account_status") == "Blacklisted")
+    {
+        <div class="note bad" role="alert">Your account is blacklisted, so you cannot create a cart, check out or reorder. Contact support to have it lifted.</div>
+    }
+    @RenderBody()
+</main>
+<dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Are you sure?</h2><p id="confirm-text"></p>
+    <div class="row end"><button type="button" class="btn quiet" data-no>Go back</button><button type="button" class="btn danger" data-yes>Confirm</button></div>
+</dialog>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

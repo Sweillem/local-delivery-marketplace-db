@@ -1,0 +1,24 @@
+@page "/register/{type:regex(^(Customer|Partner|Rider)$)}"
+@model RegisterModel
+@{ ViewData["Title"] = "Register"; var f = Model.F; }
+<div class="gatewrap"><partial name="_GateArt" model="Model.Type" /><div class="gate">
+    <a asp-page="/Index" class="logo"><partial name="_Logo" /></a>
+    <section class="stack">
+        <h1>Register as a @Model.Type.ToLowerInvariant()</h1>
+        @if (Model.Error is not null) { <div class="note bad" role="alert">@Model.Error</div> }
+        <form method="post" class="form">
+            <partial name="_AccountFields" model="f" />
+            @if (Model.Type == "Rider")
+            {
+                <div class="cols">
+                    <label class="field"><span class="lbl">Vehicle</span><select name="VehicleType" required><option value="">Choose a vehicle</option>@foreach (var v in new[] { "Motorcycle", "Bicycle", "Car", "Scooter" }) { <option selected="@(f.VehicleType == v)">@v</option> }</select></label>
+                    <field label="Plate number" name="PlateNo" value="@f.PlateNo" required="true" maxlength="15" />
+                    <field label="License number" name="LicenseNo" value="@f.LicenseNo" required="true" maxlength="20" />
+                    <label class="field"><span class="lbl">Zone you work in</span><partial name="_ZoneSelect" model='(Model.Zones, f.ZoneId)' /></label>
+                </div>
+            }
+            <button class="btn big">Create account</button>
+        </form>
+        <p>Already registered? <a asp-page="/Login" asp-route-type="@Model.Type">Log in</a></p>
+    </section>
+</div></div>

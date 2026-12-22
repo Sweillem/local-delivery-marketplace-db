@@ -1,0 +1,27 @@
+@page
+@model LocalDelivery.Pages.Customer.FavoritesModel
+@{ ViewData["Title"] = "Favorites"; }
+<h1>Favorites and recommendations</h1>
+@if (Model.CartId is null && Model.HasAddress) { <div class="note row between"><span>You have no cart for @Model.Me.S("active_address") yet. Create one to add products from here.</span><form method="post" asp-page-handler="CreateCart"><button class="btn sm">Create a cart</button></form></div> }
+<section class="card"><h2>My favorite products</h2>
+    @if (Model.Products.Count == 0) { <p class="muted">Nothing here yet. Use the heart next to a product on a business page.</p> }
+    <ul>@foreach (var p in Model.Products)
+    {
+        <li class="item pic"><span class="thumb" aria-hidden="true">@Ui.Pic(p.S("product_name"), p.S("business_name"))</span><div><h3>@p.S("product_name")</h3><p class="muted"><a asp-page="Business" asp-route-id="@p.I("business_id")">@p.S("business_name")</a>, @p.S("zone_name")</p>@if (!p.B("is_orderable")) { @Ui.Badge("Not available") }</div>
+        <div class="row">@if (p.B("is_orderable") && Model.CartId is not null && p.S("zone_name") == Model.Me.S("active_zone")) { <partial name="_AddForm" model='(p.I("product_id"), p.S("product_name"))' /> }
+        <form method="post" asp-page-handler="Favorite"><input type="hidden" name="itemId" value="@p.I("product_id")"><input type="hidden" name="type" value="Product"><button class="btn sm quiet">Remove</button></form></div></li>
+    }</ul></section>
+<section class="card"><h2>My favorite businesses</h2>
+    @if (Model.Businesses.Count == 0) { <p class="muted">Nothing here yet. Open a business and choose “Add to favorites”.</p> }
+    <ul>@foreach (var b in Model.Businesses)
+    {
+        <li class="item"><div><h3>@if (b.S("status") is "Active" or "Suspended") { <a asp-page="Business" asp-route-id="@b.I("business_id")">@b.S("business_name")</a> } else { @b.S("business_name") }</h3><p class="muted">@b.S("zone_name")</p>@if (b.S("status") != "Active") { @Ui.Badge("Not taking orders") }</div>
+        <form method="post" asp-page-handler="Favorite"><input type="hidden" name="itemId" value="@b.I("business_id")"><input type="hidden" name="type" value="Business"><button class="btn sm quiet">Remove</button></form></li>
+    }</ul></section>
+<section class="card"><h2>Recommended for me</h2>
+    @if (Model.Recommended.Count == 0) { <p class="muted">Order something first. Then you find products here from the categories you order most, in the zone of your active address.</p> }
+    <ul>@foreach (var p in Model.Recommended)
+    {
+        <li class="item pic"><span class="thumb" aria-hidden="true">@Ui.Pic(p.S("product_name"), p.S("category"))</span><div><h3>@p.S("product_name")</h3><p class="muted"><a asp-page="Business" asp-route-id="@p.I("business_id")">@p.S("business_name")</a>, @p.S("category")</p></div>
+        <div class="row"><b class="num">@Ui.Money(p.D("final_price"))</b>@if (Model.CartId is not null) { <partial name="_AddForm" model='(p.I("product_id"), p.S("product_name"))' /> }</div></li>
+    }</ul></section>

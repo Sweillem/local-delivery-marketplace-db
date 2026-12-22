@@ -19,3 +19,6 @@ obj/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local connection settings can hold a password
+appsettings.Local.json

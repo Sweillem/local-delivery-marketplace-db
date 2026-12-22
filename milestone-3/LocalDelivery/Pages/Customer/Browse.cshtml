@@ -1,0 +1,12 @@
+@page
+@model LocalDelivery.Pages.Customer.BrowseModel
+@{ ViewData["Title"] = "Browse"; }
+@if (!Model.HasAddress) { <h1>Find a business</h1><div class="empty">@Ui.Icon("bag")<p>Add an address first, so that we know which businesses deliver to you.</p><a class="btn" asp-page="Addresses">Add an address</a></div> }
+else
+{
+    <h1>@(Model.Category is not null ? Model.Category : Model.Q is not null ? $"Results for “{Model.Q}”" : "Find a business")</h1>
+    <partial name="_Cats" model='(Model.Categories, Model.Category)' />
+    @if (Model.Items is null) { <p class="muted">Choose a category, or search by name at the top.</p> }
+    else if (Model.Items.Count == 0) { <div class="empty">@Ui.Icon("bag")<p>@(Model.Category is null ? $"No active business in {Model.Me.S("active_zone")} has “{Model.Q}” in its name. Try a shorter name or choose a category." : "No business sells this category right now. Choose another one.")</p></div> }
+    else { <partial name="_BusinessCards" model="Model.Items" /> }
+}

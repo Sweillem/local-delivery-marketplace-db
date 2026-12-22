@@ -1,0 +1,13 @@
+@page
+@model LocalDelivery.Pages.Rider.IndexModel
+@{ ViewData["Title"] = "Home"; var on = Model.Me.B("is_available"); }
+<section class="hero">
+    <div class="row between"><h1>@Model.Me.S("rider_name")</h1>@Ui.Badge(on ? "Available" : "Not available")</div>
+    <dl><div><dt>Zone</dt><dd>@Model.Me.S("zone_name")</dd></div><div><dt>Vehicle</dt><dd>@Model.Me.S("vehicle_type")</dd></div><div><dt>Plate</dt><dd>@Model.Me.S("plate_no")</dd></div></dl>
+    <form method="post" asp-page-handler="Availability" class="row"><input type="hidden" name="on" value="@(on ? "false" : "true")"><button class="btn big @(on ? "quiet" : "")">@(on ? "Stop taking deliveries" : "Start taking deliveries")</button>
+    <span class="muted">@(on ? "New orders in your zone can be assigned to you." : "No new order is assigned to you. Deliveries you already have stay yours.")</span></form>
+</section>
+<div class="grid">
+    <section class="card stack tight"><h2>Active deliveries</h2><p>@(Model.Active.Count == 0 ? "Nothing to deliver right now." : $"{Model.Active.Count(d => d.S("status") == "Assigned")} to pick up, {Model.Active.Count(d => d.S("status") == "Picked Up")} to deliver.")</p><p><a asp-page="Deliveries">Open my deliveries</a></p></section>
+    <section class="card stack tight"><h2>My rating</h2><p>@Ui.Stars(Model.Rating, "avg_rating", "ratings_count")</p><p><a asp-page="Performance">See my earnings and performance</a></p></section>
+</div>

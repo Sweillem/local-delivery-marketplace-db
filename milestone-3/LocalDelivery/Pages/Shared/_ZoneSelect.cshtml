@@ -1,0 +1,8 @@
+@model (List<Row> Zones, int? Selected)
+<select name="ZoneId" required>
+    <option value="">Choose a zone</option>
+    @foreach (var z in Model.Zones)
+    {
+        <option value="@z.I("zone_id")" selected="@(Model.Selected == z.I("zone_id"))">@z.S("zone_name") (delivery @Ui.Money(z.D("delivery_fee")))</option>
+    }
+</select>

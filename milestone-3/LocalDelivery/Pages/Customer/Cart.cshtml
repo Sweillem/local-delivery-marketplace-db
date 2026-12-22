@@ -1,0 +1,25 @@
+@page
+@model LocalDelivery.Pages.Customer.CartModel
+@{ ViewData["Title"] = "My cart"; }
+<h1>My cart</h1>
+@if (!Model.HasAddress) { <div class="empty">@Ui.Icon("bag")<p>A cart belongs to an address. Add your address first.</p><a class="btn" asp-page="Addresses">Add an address</a></div> }
+else
+{
+    <p class="muted">For <b>@Model.Me.S("active_address"), @Model.Me.S("active_zone")</b> (<a asp-page="Addresses">change</a>)</p>
+    @if (Model.CartId is null) { <div class="empty">@Ui.Icon("bag")<p>You have no cart for this address yet.</p><form method="post" asp-page-handler="Create"><button class="btn">Create a cart</button></form></div> }
+    else if (Model.Items.Count == 0) { <div class="empty">@Ui.Icon("bag")<p>Your cart is empty. Add products before checking out.</p><a class="btn" asp-page="Browse">Browse businesses</a></div> }
+    else
+    {
+        <div class="split"><div class="stack">
+        @foreach (var g in Model.Items.GroupBy(i => i.I("business_id")))
+        {
+            <section class="card"><h2><a asp-page="Business" asp-route-id="@g.Key">@g.First().S("business_name")</a></h2><ul>
+            @foreach (var i in g)
+            {
+                <li class="item pic"><span class="thumb" aria-hidden="true">@Ui.Pic(i.S("product_name"), i.S("business_name"))</span><div><h3>@i.I("quantity") × @i.S("product_name")</h3><p class="muted">@Ui.Money(i.D("unit_price")) each@(i.Null("notes") ? "" : $", note: {i.S("notes")}")</p>@if (!i.B("is_available")) { <p>@Ui.Badge("Not available") Remove it to check out.</p> }</div>
+                <div class="row"><b class="num">@Ui.Money(i.D("line_total"))</b><form method="post" asp-page-handler="Remove"><input type="hidden" name="productId" value="@i.I("product_id")"><button class="btn sm quiet" aria-label="Remove @i.S("product_name")">Remove</button></form></div></li>
+            }</ul></section>
+        }</div>
+        <section class="card stack sticky"><h2>Summary</h2><dl class="bill"><div class="sum"><dt>Subtotal</dt><dd>@Ui.Money(Model.Items.Sum(i => i.D("line_total")))</dd></div></dl><p class="muted small">Delivery fees and vouchers are shown before you confirm.</p><a class="btn" asp-page="Checkout">Go to checkout</a><a class="btn quiet" asp-page="Browse">Add more products</a></section></div>
+    }
+}

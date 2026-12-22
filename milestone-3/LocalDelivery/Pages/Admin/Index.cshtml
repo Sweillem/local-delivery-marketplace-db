@@ -1,0 +1,50 @@
+@page
+@model LocalDelivery.Pages.Admin.IndexModel
+@{ ViewData["Title"] = "Dashboard"; var h = Model.Health; }
+<section class="pagehead">
+    <div><h1>Hello, @Model.Me.S("admin_name")</h1></div>
+    <dl class="facts"><div><dt class="muted small">Role</dt><dd><b>@Model.Me.S("role")</b></dd></div>
+    @if (!Model.IsSuper) { <div><dt class="muted small">Zone</dt><dd><b>@(Model.Me.Null("zone_name") ? "Not assigned yet" : Model.Me.S("zone_name"))</b></dd></div> }
+    </dl>
+</section>
+@if (Model.Mismatched.Count > 0)
+{
+    <section class="alert stack" role="alert">
+        <h2 class="iconed">@Ui.Icon("alert")@Ui.Plural(Model.Mismatched.Count, "order") with totals that do not match</h2>
+        <p>The order total, the sum of its parts and the payment must be equal. Check these orders before anything else.</p>
+        <div class="tablewrap"><table>
+            <thead><tr><th>Order</th><th class="r">Expected from its parts</th><th class="r">Order total</th><th class="r">Paid</th><th>What is wrong</th></tr></thead>
+            <tbody>
+            @foreach (var o in Model.Mismatched)
+            {
+                <tr><td>#@o.I("order_id")</td><td class="r">@Ui.Money(o.D("expected_total"))</td><td class="r">@Ui.Money(o.D("order_total"))</td>
+                    <td class="r">@(o.Null("payment_amount") ? "No payment" : Ui.Money(o.D("payment_amount")))</td>
+                    <td>@(o.Null("payment_amount") ? "The payment is missing." : o.D("expected_total") != o.D("order_total") ? $"The order total is off by {Ui.Money(Math.Abs(o.D("order_total") - o.D("expected_total")))}." : $"The payment is off by {Ui.Money(Math.Abs(o.D("payment_amount") - o.D("order_total")))}.")</td></tr>
+            }
+            </tbody></table></div>
+    </section>
+}
+<section class="stack">
+    <h2>Is the platform healthy today?</h2>
+    <p class="answer @(Model.Healthy ? "ok" : "no")">@Model.Verdict</p>
+    <div class="stats">
+        <div class="stat"><b>@h.I("orders_today")</b><span>orders today</span></div>
+        <div class="stat"><b>@h.I("active_businesses")</b><span>active businesses</span></div>
+        <div class="stat @(h.I("available_riders") == 0 ? "hot" : "")"><b>@h.I("available_riders")</b><span>available riders</span></div>
+        <div class="stat"><b>@(h.Null("avg_delivery_time_today") ? "—" : Ui.Num(h.D("avg_delivery_time_today")) + " min")</b><span>average delivery today</span></div>
+        <div class="stat @(h.I("low_ratings_today") > 0 ? "hot" : "")"><b>@h.I("low_ratings_today")</b><span>low ratings today</span></div>
+        <div class="stat @(Model.Mismatched.Count > 0 ? "hot" : "")"><b>@Model.Mismatched.Count</b><span>mismatched order totals</span></div>
+    </div>
+</section>
+<section class="grid">
+    <div class="card stack tight"><h2>Waiting for a decision</h2>
+        <p>@(Model.Pending == 0 ? "No business is waiting for approval." : $"{Ui.Plural(Model.Pending, "business").Replace("businesss", "businesses")} waiting for approval.")</p>
+        <p><a asp-page="Approvals">Review approvals</a></p></div>
+    <div class="card stack tight"><h2>Accounts and governance</h2>
+        <a asp-page="Businesses">Browse, suspend and reinstate businesses</a>
+        <a asp-page="Vouchers">Issue a voucher</a><a asp-page="Blacklist">Blacklist a customer or lift it</a>
+        @if (Model.IsSuper) { <a asp-page="Admins">Create admins and assign zones</a> }</div>
+    <div class="card stack tight"><h2>Zones and platform insights</h2>
+        <a asp-page="Zones">Zones and delivery fees</a><a asp-page="Compare">Which zone is strongest?</a><a asp-page="Revenue">Where did the money come from?</a>
+        <a asp-page="Riders">Who are the best riders?</a><a asp-page="Market">What sells most?</a></div>
+</section>

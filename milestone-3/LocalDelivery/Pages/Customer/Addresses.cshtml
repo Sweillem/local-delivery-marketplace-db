@@ -1,0 +1,23 @@
+@page
+@model LocalDelivery.Pages.Customer.AddressesModel
+@{ ViewData["Title"] = "My addresses"; }
+<div><h1>My addresses</h1><p class="lead">Your active address decides which businesses deliver to you and which cart you see.</p></div>
+<div class="split">
+    <section class="card">
+    @if (Model.Items.Count == 0) { <p class="muted">You have no address yet. Add the first one with the form.</p> }
+    <ul>@foreach (var a in Model.Items)
+    {
+        var id = a.I("address_id"); var active = a.B("is_active");
+        <li class="item"><div><h3>@a.S("description")</h3><p class="muted">@a.S("zone_name")</p></div>
+            <div class="row">@if (active) { <span class="badge good">@Ui.Icon("check")Active address</span> } else { <form method="post" asp-page-handler="Activate"><input type="hidden" name="id" value="@id"><button class="btn sm">Make active</button></form> }
+                <form method="post" asp-page-handler="Delete" data-title="Delete this address?" data-yes="Delete address" data-confirm="@a.S("description"), @a.S("zone_name") will be deleted for good.@(active ? " Your oldest other address becomes the active one." : "")"><input type="hidden" name="id" value="@id"><button class="btn sm dangerline">Delete</button></form></div>
+            <details><summary class="small">Edit</summary><form method="post" asp-page-handler="Edit" class="form"><input type="hidden" name="id" value="@id">
+                <label class="field"><span class="lbl">Address</span><input name="description" required maxlength="150" value="@a.S("description")"></label>
+                <label class="field"><span class="lbl">Zone</span><partial name="_ZoneSelect" model='(Model.Zones, (int?)a.I("zone_id"))' /></label><button class="btn sm">Save address</button></form></details>
+        </li>
+    }</ul></section>
+    <section class="card"><h2>Add an address</h2><form method="post" asp-page-handler="Add" class="form">
+        <field label="Address" name="description" required="true" maxlength="150" hint="Street, building and apartment" />
+        <label class="field"><span class="lbl">Zone</span><partial name="_ZoneSelect" model='(Model.Zones, (int?)null)' /></label>
+        <p class="hint">The new address becomes your active address.</p><button class="btn">Add address</button></form></section>
+</div>

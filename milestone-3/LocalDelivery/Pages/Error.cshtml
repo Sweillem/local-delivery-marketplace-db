@@ -1,0 +1,27 @@
+@page
+@model ErrorModel
+@{ ViewData["Title"] = "Something went wrong"; }
+<div class="plain"><section class="stack">
+    @if (Model.Db)
+    {
+        <h1>The database is not answering</h1>
+        <p>Your action was not completed. Try again in a moment.</p>
+        <p class="muted">If you run the website yourself: check that SQL Server is started, that the connection string in <b>appsettings.json</b> is right, and that the database script, <b>seed_data.sql</b> and <b>Team_65.sql</b> were run in this order.</p>
+    }
+    else if (Model.Status == 404)
+    {
+        <h1>There is no page here</h1>
+        <p>The link may be old. Use the menu or go back to your home page.</p>
+    }
+    else if (Model.Status == 400)
+    {
+        <h1>This form has expired</h1>
+        <p>You may have logged in or out in another tab. Go back, refresh the page and send the form again.</p>
+    }
+    else
+    {
+        <h1>Something went wrong</h1>
+        <p>Your action was not completed. Go back to your home page and try again.</p>
+    }
+    <p><a class="btn" asp-page="/Index">Go to my home page</a></p>
+</section></div>

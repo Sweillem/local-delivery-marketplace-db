@@ -1,0 +1,13 @@
+@model List<Row>
+<div class="stores">
+@foreach (var b in Model)
+{
+    var here = !b.ContainsKey("same_zone") || b.B("same_zone"); var open = b.B("is_open_now"); var name = b.S("business_name");
+    <article class="store @(open && here ? "" : "shut")">
+        <div class="pic"><span aria-hidden="true">@Ui.Pic(b.S("tag"), name, b.S("business_type"))</span><span class="tag" style="opacity:1">@(!here ? "Not in your zone" : open ? "Open now" : "Closed now")</span></div>
+        <div class="meta"><h3><a asp-page="/Customer/Business" asp-route-id="@b.I("business_id")">@name</a></h3>@if (b.Null("avg_rating")) { <span class="rate">New</span> } else { <span class="rate" title="@b.I("ratings_count") ratings">@Ui.Icon("star") @b.D("avg_rating").ToString("0.0")</span> }</div>
+        <p>@b.S("tag")@(b.Null("cuisine_type") ? "" : ", " + b.S("cuisine_type")), @b.S("zone_name")</p>
+        <p>@b.I("expected_delivery_time") min, @(b.D("delivery_fee") == 0 ? "free delivery" : Ui.Money(b.D("delivery_fee")) + " delivery")@(open ? "" : ", " + Ui.Hours(b))</p>
+    </article>
+}
+</div>

@@ -1,0 +1,35 @@
+@page
+@model LocalDelivery.Pages.Admin.BusinessesModel
+@{ ViewData["Title"] = "Businesses"; }
+<h1>All businesses</h1>
+<form method="get" class="row base">
+    <label class="field"><span class="lbl">Status</span><select name="status" data-auto><option value="">All statuses</option>@foreach (var s in Model.Statuses) { <option selected="@(s == Model.Status)">@s</option> }</select></label>
+    <label class="field"><span class="lbl">Type</span><select name="type" data-auto><option value="">All types</option>@foreach (var s in Model.Types) { <option selected="@(s == Model.Type)">@s</option> }</select></label>
+    <button class="btn quiet">Filter</button>
+</form>
+@if (Model.Items.Count == 0) { <div class="empty">@Ui.Icon("bag")<p>No business matches these filters.</p><a class="btn quiet" asp-page="Businesses" asp-route-status="" asp-route-type="">Show all businesses</a></div> }
+else
+{
+<section class="card tablewrap"><table>
+    <thead><tr><th>Business</th><th>Type</th><th>Zone</th><th>Partner</th><th>Hours</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var b in Model.Items)
+    {
+        var id = b.I("business_id"); var name = b.S("business_name");
+        <tr><td><b>@name</b>@if (!b.Null("suspension_reason")) { <small>Reason: @b.S("suspension_reason")</small> }</td><td>@b.S("business_type")</td><td>@b.S("zone_name")</td><td>@b.S("partner_name")</td><td>@Ui.Hours(b)</td><td>@Ui.Badge(b.S("status"))</td><td>
+        @if (b.S("status") == "Active" && b.B("can_manage"))
+        {
+            <details><summary>Suspend</summary>
+            <form method="post" asp-page-handler="Suspend" class="stack tight" data-title="Suspend @name?" data-yes="Suspend business"
+                  data-confirm="All its products become unavailable, its orders that were not picked up yet are cancelled and refunded, and it disappears from the platform until a Super Admin reinstates it.">
+                <input type="hidden" name="id" value="@id"><input type="hidden" name="status" value="@Model.Status"><input type="hidden" name="type" value="@Model.Type"><input name="reason" required maxlength="255" placeholder="Reason" aria-label="Reason for suspending @name"><button class="btn sm dangerline">Suspend</button></form></details>
+        }
+        else if (b.S("status") == "Suspended" && Model.IsSuper)
+        {
+            <form method="post" asp-page-handler="Reinstate"><input type="hidden" name="id" value="@id"><input type="hidden" name="status" value="@Model.Status"><input type="hidden" name="type" value="@Model.Type"><button class="btn sm">Reinstate</button></form>
+        }
+        else if (b.S("status") == "Pending" && b.B("can_manage")) { <a asp-page="Approvals">Decide</a> }
+        </td></tr>
+    }
+    </tbody></table></section>
+}

@@ -1,0 +1,15 @@
+@model AccountForm
+<div class="cols">
+    <field label="First name" name="FirstName" value="@Model.FirstName" required="true" maxlength="30" autocomplete="off" />
+    <field label="Middle name" name="MiddleName" value="@Model.MiddleName" maxlength="30" autocomplete="off" />
+    <field label="Last name" name="LastName" value="@Model.LastName" required="true" maxlength="30" autocomplete="off" />
+</div>
+<div class="cols">
+    <field label="Username" name="Username" value="@Model.Username" required="true" maxlength="30" autocomplete="off" />
+    <field label="Password" name="Password" type="password" required="true" maxlength="30" autocomplete="new-password" />
+</div>
+<field label="Email" name="Email" type="email" value="@Model.Email" required="true" maxlength="100" autocomplete="off" />
+<div class="cols">
+    <field label="Phone" name="Phone" type="tel" value="@Model.Phone" pattern="[0-9]{11}" maxlength="11" inputmode="numeric" hint="11 digits, for example 01012345678" title="11 digits" />
+    <field label="Date of birth" name="Dob" type="date" value="@Ui.Iso(Model.Dob)" max="@Ui.Iso(DateTime.Today)" />
+</div>

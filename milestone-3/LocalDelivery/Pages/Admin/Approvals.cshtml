@@ -1,0 +1,25 @@
+@page
+@model LocalDelivery.Pages.Admin.ApprovalsModel
+@{ ViewData["Title"] = "Approvals"; }
+<div><h1>Businesses awaiting approval</h1><p class="lead">An approved business can be found and ordered from at once. A rejected one can correct its details and register again.</p></div>
+@if (Model.Items.Count == 0) { <div class="empty">@Ui.Icon("bag")<p>No business is waiting for approval.</p><a class="btn quiet" asp-page="Businesses">Browse all businesses</a></div> }
+else
+{
+<section class="card tablewrap"><table>
+    <thead><tr><th>Business</th><th>Type</th><th>Zone</th><th>Partner</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var b in Model.Items)
+    {
+        <tr><td><b>@b.S("business_name")</b></td><td>@b.S("business_type")</td><td>@b.S("zone_name")</td><td>@b.S("partner_name")</td><td>
+        @if (b.B("can_manage"))
+        {
+            <div class="row end">
+                <form method="post" asp-page-handler="Approve"><input type="hidden" name="id" value="@b.I("business_id")"><button class="btn sm">Approve</button></form>
+                <form method="post" asp-page-handler="Reject" data-title="Reject @b.S("business_name")?" data-confirm="The partner will see that the business was rejected and has to register it again." data-yes="Reject business"><input type="hidden" name="id" value="@b.I("business_id")"><button class="btn sm dangerline">Reject</button></form>
+            </div>
+        }
+        else { <span class="muted small">Outside your zone</span> }
+        </td></tr>
+    }
+    </tbody></table></section>
+}

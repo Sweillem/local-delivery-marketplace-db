@@ -4,7 +4,7 @@ A relational database for a local delivery marketplace — restaurants and pharm
 
 The system models the full lifecycle of an order: a partner onboards a business, an admin approves it, a customer fills a cart tied to their active address, checkout splits the cart into one suborder per business, each suborder is assigned to the least-busy rider in the zone, and riders mark pickup and delivery. Cancellations, suspensions and blacklists all flow back through the payment as refunds.
 
-**Stack:** Microsoft SQL Server 2022 · T-SQL (stored procedures, table-valued functions, views) · SSMS
+**Stack:** Microsoft SQL Server 2022 · T-SQL (stored procedures, table-valued functions, views) · SSMS · ASP.NET Core 8 Razor Pages
 
 ---
 
@@ -13,7 +13,8 @@ The system models the full lifecycle of an order: a partner onboards a business,
 | Milestone | Scope | Status |
 |---|---|---|
 | **1** | Requirements, EERD, mapping to the relational schema | Complete |
-| **2** | Full T-SQL implementation: 25 tables, procedures, functions and views | In progress |
+| **2** | Full T-SQL implementation: 25 tables, procedures, functions and views | Complete |
+| **3** | [ASP.NET Core website](milestone-3) for customers, partners, riders and admins | Complete |
 
 ## Data model at a glance
 
@@ -47,21 +48,15 @@ sql/
   06-rider/         deliveries, earnings and ratings
   07-system/        cross-cutting search, reconciliation and dashboards
 milestone-1/        EERD and schema mapping
-milestone-2/        the single submission file
+milestone-2/        notes on the assembled submission file
+milestone-3/        the Ma3akOrder website and its helper SQL
 docs/               notes and study material
 scripts/            helper scripts for local setup and testing
 ```
 
 ## Running it locally
 
-```sql
-CREATE DATABASE LocalDeliveryMarketplace_Team_XX;
-GO
-USE LocalDeliveryMarketplace_Team_XX;
-GO
-```
-
-Then execute the submission file from top to bottom on a fresh instance. Every object is separated by `GO`, because `CREATE PROCEDURE`, `CREATE FUNCTION` and `CREATE VIEW` must each begin their own batch.
+Replace `XX` with a team number, then run [`sql/01-schema/schema.sql`](sql/01-schema/schema.sql) and [`sql/02-admin-zones/admin-zones.sql`](sql/02-admin-zones/admin-zones.sql) in that order on a fresh instance; the first one creates the database. [`scripts/test-schema-and-zones.sql`](scripts/test-schema-and-zones.sql) exercises them and names each expected result. To run the website, see [`milestone-3`](milestone-3).
 
 To reset between test runs:
 
@@ -92,7 +87,7 @@ EXEC dropAllTables;    -- drops in reverse dependency order
 
 ## Note on course material
 
-The project description and lecture handouts belong to the course instructors and are not redistributed here. `docs/` contains only my own notes. Teammates' implementation files are added by their authors.
+The project description and lecture handouts belong to the course instructors and are not redistributed here. `docs/` contains only my own notes. The database script and seed data supplied for Milestone 3 are left out for the same reason. `sql/` holds the SQL I was responsible for in Milestone 2; my teammates' Milestone 2 files are not included. The website in `milestone-3/` is the team's submission.
 
 ## Author
 

@@ -1,0 +1,57 @@
+@page "{id:int}"
+@model LocalDelivery.Pages.Customer.OrderModel
+@{ var o = Model.O; ViewData["Title"] = "Order #" + o.I("order_id"); }
+<div class="pagehead"><div><h1>Order #@o.I("order_id")</h1><p class="muted">@Ui.Stamp(o.Dt("order_date")), @o.S("zone_name")</p></div>@Ui.Badge(o.S("status"))</div>
+<div class="split"><div class="stack">
+@foreach (var p in Model.Parts)
+{
+    var sid = p.I("suborder_id"); var eta = Model.Etas.Find(e => e.I("suborder_id") == sid);
+    <section class="card stack">
+        <div class="row between"><h2><a asp-page="Business" asp-route-id="@p.I("business_id")">@p.S("business_name")</a></h2>@if (eta is not null) { <partial name="_Eta" model="eta" /> } else { @Ui.Badge(p.S("status")) }</div>
+        @Ui.Journey(p)
+        @if (eta is not null)
+        {
+            <p class="muted small">@(p.S("status") == "Picked Up"
+                ? $"Estimated from the pick-up time and {Ui.Plural(eta.I("drive_minutes"), "minute")}, the usual delivery time in {o.S("zone_name")}."
+                : eta.Null("pickup_wait") ? $"Estimated from the {eta.I("expected_delivery_time")} minutes the business promises."
+                : $"Estimated as the average of the {eta.I("expected_delivery_time")} minutes the business promises and its real times: {eta.I("pickup_wait")} until pick-up and {eta.I("drive_minutes")} to deliver in {o.S("zone_name")}.")</p>
+        }
+        <dl class="bill">@foreach (var i in Model.Items.Where(i => i.I("business_id") == p.I("business_id"))) { <div><dt>@i.I("quantity") × @i.S("product_name")@if (!i.Null("notes")) { <span class="muted"> (@i.S("notes"))</span> }</dt><dd>@Ui.Money(i.D("line_total"))</dd></div> }
+            <div class="sub"><dt>Delivery</dt><dd>@Ui.Money(p.D("delivery_fee"))</dd></div></dl>
+        @if (!p.Null("rider_name")) { <p>Rider: <b>@p.S("rider_name")</b>@if (!p.Null("rider_rating")) { <span class="muted"> (you gave @p.I("rider_rating") out of 5)</span> }</p> }
+        @if (p.S("status") == "Delivered")
+        {
+            <div class="grid">
+            @if (p.B("has_feedback")) { <p class="note good">You left feedback for this part. Thank you!</p> }
+            else
+            {
+                <details><summary>Leave feedback for @p.S("business_name")</summary><form method="post" asp-page-handler="Feedback" class="form"><input type="hidden" name="suborderId" value="@sid">
+                    <label class="field"><span class="lbl">Rating</span><select name="rating" required><option value="">Choose 1 to 5 stars</option>@for (var n = 5; n >= 1; n--) { <option value="@n">@n @(n switch { 5 => "Excellent", 4 => "Good", 3 => "Fine", 2 => "Poor", _ => "Bad" })</option> }</select></label>
+                    <field label="Headline" name="headline" required="true" maxlength="100" /><label class="field"><span class="lbl">Details <em>optional</em></span><textarea name="description" maxlength="500"></textarea></label><button class="btn sm">Send feedback</button></form></details>
+            }
+            @if (p.Null("rider_rating") && !p.Null("delivery_id"))
+            {
+                <details><summary>Rate @p.S("rider_name")</summary><form method="post" asp-page-handler="Rate" class="form"><input type="hidden" name="suborderId" value="@sid"><label class="field"><span class="lbl">Rating</span><select name="rating" required><option value="">Choose 1 to 5 stars</option>@for (var n = 5; n >= 1; n--) { <option value="@n">@n @(n switch { 5 => "Excellent", 4 => "Good", 3 => "Fine", 2 => "Poor", _ => "Bad" })</option> }</select></label><button class="btn sm">Rate rider</button></form></details>
+            }
+            </div>
+        }
+    </section>
+}
+</div>
+<div class="stack">
+    <section class="card"><h2>Payment</h2><dl class="bill">
+        <div><dt>Products</dt><dd>@Ui.Money(Model.Parts.Sum(p => p.D("total_price")))</dd></div><div><dt>Delivery fees</dt><dd>@Ui.Money(Model.Parts.Sum(p => p.D("delivery_fee")))</dd></div>
+        @if (o.D("discount_amount") > 0) { <div class="save"><dt>Voucher</dt><dd>− @Ui.Money(o.D("discount_amount"))</dd></div> }
+        <div class="sum"><dt>Total</dt><dd>@Ui.Money(o.D("total_amount"))</dd></div><div><dt class="muted">Paid with</dt><dd>@o.S("payment_method")</dd></div>
+        @if (o.D("refunded_amount") > 0) { <div><dt>Refunded</dt><dd>@Ui.Money(o.D("refunded_amount"))</dd></div> }
+    </dl></section>
+    @if (Model.CanCancel)
+    {
+        <section class="card stack"><h2>Cancel this order</h2><p>@Model.RefundText</p>
+            <form method="post" asp-page-handler="Cancel" data-title="Cancel order #@o.I("order_id")?" data-yes="Cancel order" data-confirm="All parts that were not picked up are cancelled and this cannot be undone. @Model.RefundText"><button class="btn dangerline wide">Cancel order</button></form></section>
+    }
+    @if (o.S("status") == "In Progress") { <section class="card stack tight"><h2>Cancelling</h2><p class="muted">This order cannot be cancelled any more because a part of it was already picked up.</p></section> }
+    <section class="card stack"><h2>Order it again</h2><p class="muted">Products that are still available go into a new cart for the address you choose, and that address becomes active.</p>
+        <form method="post" asp-page-handler="Reorder" class="form"><label class="field"><span class="lbl">Deliver to</span><select name="addressId" required><option value="">Choose an address</option>@foreach (var a in Model.Addresses) { <option value="@a.I("address_id")">@a.S("description"), @a.S("zone_name")@(a.S("zone_name") != o.S("zone_name") ? " (different zone)" : "")</option> }</select></label><button class="btn wide">Reorder</button></form></section>
+    <p><a asp-page="Orders">Back to my orders</a></p>
+</div></div>

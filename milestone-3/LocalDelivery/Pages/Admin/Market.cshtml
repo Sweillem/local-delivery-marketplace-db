@@ -1,0 +1,17 @@
+@page
+@model LocalDelivery.Pages.Admin.MarketModel
+@{ ViewData["Title"] = "Market"; var max = Model.Products.Count == 0 ? 0 : Model.Products.Max(p => p.I("units_sold")); }
+<h1>What sells most, and whom do customers love or avoid?</h1>
+<p class="answer">@Model.Verdict</p>
+<section class="card"><h2>Top selling products</h2>
+    @if (Model.Products.Count == 0) { <p class="muted">Nothing was sold yet.</p> }
+    else
+    {
+        <div class="tablewrap"><table><thead><tr><th>Product</th><th>Business</th><th>Type</th><th>Units sold</th><th class="r">Revenue</th></tr></thead><tbody>
+        @foreach (var p in Model.Products) { <tr><td><b>@p.S("product_name")</b></td><td>@p.S("business_name")</td><td>@p.S("business_type")</td><td>@Ui.Bar(p.I("units_sold"), max, p.I("units_sold").ToString())</td><td class="r">@Ui.Money(p.D("total_revenue"))</td></tr> }
+        </tbody></table></div>
+    }
+</section>
+<section class="card"><h2>Business ratings</h2><div class="tablewrap"><table><thead><tr><th>Business</th><th>Average rating</th><th class="r">Ratings</th></tr></thead><tbody>
+    @foreach (var b in Model.Ratings) { <tr><td><b>@b.S("business_name")</b></td><td>@if (b.Null("avg_rating")) { <span class="muted">No ratings yet</span> } else { @Ui.Bar(b.D("avg_rating"), 5, b.D("avg_rating").ToString("0.0") + " / 5") }</td><td class="r">@b.I("ratings_count")</td></tr> }
+</tbody></table></div></section>

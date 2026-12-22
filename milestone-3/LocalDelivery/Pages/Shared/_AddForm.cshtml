@@ -1,0 +1,7 @@
+@model (int ProductId, string Name)
+<div class="addbox"><form method="post" asp-page-handler="Add">
+    <input type="hidden" name="productId" value="@Model.ProductId">
+    <span class="step"><button type="button" data-step="-1" aria-label="One less">@Ui.Icon("minus")</button><input type="number" name="quantity" value="1" min="1" max="10" required aria-label="Quantity of @Model.Name"><button type="button" data-step="1" aria-label="One more">@Ui.Icon("plus")</button></span>
+    <input class="notein" name="notes" maxlength="255" placeholder="Add a note" aria-label="Note for @Model.Name (optional)">
+    <button class="btn sm">Add</button>
+</form></div>

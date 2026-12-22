@@ -1,0 +1,9 @@
+@model Row
+@if (Model.I("minutes_left") >= 0)
+{
+    <p class="eta"><b>Arriving around @Model.Dt("estimated_arrival").ToString(Model.I("minutes_left") >= 720 ? "d MMM, HH:mm" : "HH:mm")</b> <span class="muted">in about @Ui.Duration(Model.I("minutes_left"))</span></p>
+}
+else
+{
+    <p class="eta"><b>Running late</b> <span class="muted">expected @Ui.Stamp(Model.Dt("estimated_arrival")), @Ui.Duration(Model.I("minutes_left")) ago</span></p>
+}

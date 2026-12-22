@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" role="img" aria-label="Ma3akOrder">
+  <!-- A glass location pin. The 3 of Ma3ak (the Arabic letter ain) is the route from the shop (dot) to the home (ring). -->
+  <defs>
+    <linearGradient id="gold" x1="14" y1="10" x2="46" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3d3"/><stop offset=".45" stop-color="#e2c48a"/><stop offset="1" stop-color="#b98d45"/></linearGradient>
+    <linearGradient id="rim" x1="8" y1="4" x2="56" y2="68" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6de"/><stop offset=".35" stop-color="#d9bb80" stop-opacity=".55"/><stop offset=".7" stop-color="#d9bb80" stop-opacity=".25"/><stop offset="1" stop-color="#f0dcb0"/></linearGradient>
+    <linearGradient id="pane" x1="10" y1="4" x2="52" y2="66" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4f9c7d"/><stop offset=".5" stop-color="#1f5a44"/><stop offset="1" stop-color="#0b2a1f"/></linearGradient>
+    <linearGradient id="shine" x1="18" y1="4" x2="30" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path d="M32 70C26 63 5 49.500 5 29.500a27 27 0 0 1 54 0C59 49.500 38 63 32 70z" fill="url(#pane)" fill-opacity=".82"/>
+  <path d="M8.500 31C7.500 15.500 19 5.500 32 5.500c9 0 16.500 4 20.500 10.500C39 14 22 18 8.500 31z" fill="url(#shine)"/>
+  <path d="M32 70C26 63 5 49.500 5 29.500a27 27 0 0 1 54 0C59 49.500 38 63 32 70z" fill="none" stroke="url(#rim)" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M22.500 18.500c3-4 6.700-5.500 10.600-5.500 5.400 0 9.100 3 9.100 7.300 0 4.600-3.900 7.400-10.200 7.600 7.400 0 12 3.200 12 8.900 0 5.900-5 9.700-11.700 9.700-4.300 0-7.700-1.500-9.800-4" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="21.800" cy="19" r="4.300" fill="#fff3d3"/>
+  <circle cx="20.800" cy="41" r="4.200" fill="#0f3526" stroke="#e2c48a" stroke-width="2.600"/>
+</svg>

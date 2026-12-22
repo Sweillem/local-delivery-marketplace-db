@@ -1,0 +1,22 @@
+@page
+@model LocalDelivery.Pages.Admin.CompareModel
+@{ ViewData["Title"] = "Zone comparison"; var rows = Model.Items; decimal Max(string c) => rows.Count == 0 ? 0 : rows.Max(r => r.D(c)); }
+<h1>Which zone is strongest, and which needs help?</h1>
+<partial name="_Period" model='(Model.From, Model.To)' />
+@if (Model.From <= Model.To)
+{
+    <p class="answer">@Model.Verdict</p>
+    <section class="card tablewrap"><table>
+        <thead><tr><th>Zone</th><th>Platform commission</th><th>Orders</th><th class="r">Average order</th><th>Active businesses*</th><th>Average delivery time*</th></tr></thead><tbody>
+        @foreach (var z in rows)
+        {
+            <tr><td><b>@z.S("zone_name")</b></td>
+                <td>@Ui.Bar(z.D("platform_commission"), Max("platform_commission"), Ui.Money(z.D("platform_commission")))</td>
+                <td>@Ui.Bar(z.I("number_of_orders"), Max("number_of_orders"), z.I("number_of_orders").ToString())</td>
+                <td class="r">@(z.Null("avg_order_total") ? "—" : Ui.Money(z.D("avg_order_total")))</td>
+                <td>@Ui.Bar(z.I("business_count"), Max("business_count"), z.I("business_count").ToString())</td>
+                <td>@if (z.Null("avg_tracking_time")) { <span class="muted">No deliveries yet</span> } else { @Ui.Bar(z.D("avg_tracking_time"), Max("avg_tracking_time"), Ui.Num(z.D("avg_tracking_time")) + " min", "grey") }</td></tr>
+        }
+        </tbody></table></section>
+    <p class="muted small">* Businesses are counted now and delivery time covers all deliveries; orders and commission cover the period you chose. For delivery time, a shorter bar is better.</p>
+}

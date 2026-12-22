@@ -1,0 +1,42 @@
+@page
+@model LocalDelivery.Pages.Partner.ProductsModel
+@{ ViewData["Title"] = "My products"; var f = Model.F; var suspended = Model.Business?.S("status") == "Suspended"; }
+<h1>My products</h1>
+@if (Model.Business is null) { <div class="empty">@Ui.Icon("bag")<p>Register your business first, then add what you sell.</p><a class="btn" asp-page="Index">Register my business</a></div> }
+else
+{
+    @if (suspended) { <div class="note bad">Your business is suspended (@Model.Business.S("suspension_reason")). You cannot add, edit or reactivate products until it is reinstated.</div> }
+    <div class="split">
+        <section class="card"><h2>@Ui.Plural(Model.Items.Count, "product")</h2>
+        @if (Model.Items.Count == 0) { <p class="muted">You have no products yet. Add the first one with the form.</p> }
+        <ul>@foreach (var p in Model.Items)
+        {
+            var id = p.I("product_id"); var on = p.B("is_available"); var d = p.D("discount_amount");
+            <li class="item pic"><span class="thumb" aria-hidden="true">@Ui.Pic(p.S("product_name"), p.S("category"))</span>
+                <div><h3>@p.S("product_name")</h3><p class="muted small">@p.S("category")@(p.Null("description") ? "" : ", " + p.S("description"))</p>
+                    <p>@if (d > 0) { <s>@Ui.Money(p.D("price"))</s> <text> </text> }<b>@Ui.Money(p.D("final_price"))</b> @Ui.Badge(on ? "Available" : "Not available")</p></div>
+                <div class="row">
+                    <a class="btn sm quiet" asp-page="Products" asp-route-edit="@id" asp-fragment="edit">Edit</a>
+                    <form method="post" asp-page-handler="Toggle"><input type="hidden" name="id" value="@id"><input type="hidden" name="on" value="@(on ? "false" : "true")"><button class="btn sm quiet">@(on ? "Deactivate" : "Reactivate")</button></form>
+                </div>
+                <details><summary class="small">@(d > 0 ? "Change or remove discount" : "Set a discount")</summary><div class="row">
+                    <form method="post" asp-page-handler="Discount" class="row"><input type="hidden" name="id" value="@id">
+                        <input class="narrow" type="number" name="amount" min="0" max="@((p.D("price") / 2).ToString("0.##"))" step="0.01" value="@(d > 0 ? Ui.Num(d) : "")" required aria-label="Discount in EGP for @p.S("product_name")"><button class="btn sm">Save discount</button></form>
+                    @if (d > 0) { <form method="post" asp-page-handler="Discount"><input type="hidden" name="id" value="@id"><input type="hidden" name="amount" value="0"><button class="btn sm quiet">Remove</button></form> }
+                    </div><p class="hint">In EGP, at most @Ui.Money(p.D("price") / 2) (50% of the price).</p></details>
+            </li>
+        }</ul></section>
+        <section class="card" id="edit"><h2>@(f.Id is null ? "Add a product" : "Edit " + f.Name)</h2>
+            @if (Model.Error is not null) { <div class="note bad" role="alert">@Model.Error</div><br> }
+            <form method="post" asp-page-handler="Save" class="form">
+                @if (f.Id is not null) { <input type="hidden" name="Id" value="@f.Id"> }
+                <field label="Name" name="Name" value="@f.Name" required="true" maxlength="100" />
+                <field label="Description" name="Description" value="@f.Description" maxlength="255" />
+                <field label="Category" name="Category" value="@f.Category" required="true" maxlength="50" list="cats" />
+                <datalist id="cats">@foreach (var c in Model.Items.Select(i => i.S("category")).Distinct()) { <option value="@c"></option> }</datalist>
+                <field label="Price (EGP)" name="Price" type="number" value="@(f.Price?.ToString("0.##"))" required="true" min="0.01" max="99999999" step="0.01" />
+                <label class="pick"><input type="checkbox" name="Available" value="true" checked="@f.Available"><span>Available to customers</span></label>
+                <div class="row"><button class="btn">@(f.Id is null ? "Add product" : "Save product")</button>@if (f.Id is not null) { <a class="btn quiet" asp-page="Products" asp-route-edit="">Cancel</a> }</div>
+            </form></section>
+    </div>
+}

@@ -1,0 +1,27 @@
+@page
+@model LocalDelivery.Pages.Admin.RevenueModel
+@{ ViewData["Title"] = "Revenue of a day"; var rows = Model.Items; var max = rows.Count == 0 ? 0 : rows.Max(r => r.D("gross_sales")); }
+<h1>Where did the money of this day come from?</h1>
+<form method="get" class="row base"><label class="field"><span class="lbl">Day</span><input type="date" name="day" value="@Ui.Iso(Model.Day)" required></label><button class="btn">Show day</button></form>
+@if (Model.Days.Count > 0)
+{
+    <div class="row"><span class="muted">Latest days with orders</span><div class="chips">@foreach (var d in Model.Days) { <a class="chip" asp-route-day="@Ui.Iso(d.Dt("order_day"))" aria-current="@(d.Dt("order_day").Date == Model.Day ? "true" : null)">@Ui.Date(d.Dt("order_day"))</a> }</div></div>
+}
+@if (rows.Count == 0) { <div class="empty">@Ui.Icon("bag")<p>No sales on @Ui.Date(Model.Day). Choose one of the days above.</p></div> }
+else
+{
+    <p class="answer">The platform earned <b>@Ui.Money(rows.Sum(r => r.D("platform_commission")))</b> commission on @Ui.Date(Model.Day). Most sales came from @Model.Top.</p>
+    <div class="stats">
+        <div class="stat"><b>@Ui.Money(rows.Sum(r => r.D("gross_sales")))</b><span>gross sales</span></div>
+        <div class="stat"><b>@Ui.Money(rows.Sum(r => r.D("delivery_fees")))</b><span>delivery fees</span></div>
+        <div class="stat"><b>@Ui.Money(rows.Sum(r => r.D("platform_commission")))</b><span>platform commission</span></div>
+        <div class="stat"><b>@rows.Sum(r => r.I("number_of_suborders"))</b><span>order parts</span></div>
+    </div>
+    <section class="card stack"><div class="row between"><h2>Sales by zone and business type</h2><div class="key"><span><i></i>Restaurant</span><span><i class="b2"></i>Pharmacy</span></div></div>
+    <div class="tablewrap"><table><thead><tr><th>Zone</th><th>Type</th><th>Gross sales</th><th class="r">Parts</th><th class="r">Delivery fees</th><th class="r">Commission</th></tr></thead><tbody>
+        @foreach (var r in rows)
+        {
+            <tr><td><b>@r.S("zone_name")</b></td><td>@r.S("business_type")</td><td>@Ui.Bar(r.D("gross_sales"), max, Ui.Money(r.D("gross_sales")), r.S("business_type") == "Pharmacy" ? "b2" : "")</td><td class="r">@r.I("number_of_suborders")</td><td class="r">@Ui.Money(r.D("delivery_fees"))</td><td class="r">@Ui.Money(r.D("platform_commission"))</td></tr>
+        }
+    </tbody></table></div></section>
+}

@@ -1,0 +1,28 @@
+@page
+@model LocalDelivery.Pages.Admin.VouchersModel
+@{ ViewData["Title"] = "Vouchers"; var f = Model.F; }
+<h1>Vouchers</h1>
+<div class="split">
+    <section class="card"><h2>Active vouchers</h2>
+    @if (Model.Items.Count == 0) { <p class="muted">No voucher is active. Issue one to a customer.</p> }
+    else
+    {
+        <div class="tablewrap"><table><thead><tr><th>Code</th><th>Customer</th><th class="r">Worth</th><th>Valid until</th></tr></thead><tbody>
+        @foreach (var v in Model.Items) { <tr><td><b>@v.S("promo_code")</b></td><td>@v.S("customer_name")</td><td class="r">@(v.B("is_percentage") ? Ui.Num(v.D("amount")) + "%" : Ui.Money(v.D("amount")))</td><td>@Ui.Date(v.Dt("expiry_date"))</td></tr> }
+        </tbody></table></div>
+    }
+    </section>
+    <section class="card"><h2>Issue a voucher</h2>
+        @if (Model.Error is not null) { <div class="note bad" role="alert">@Model.Error</div><br> }
+        <form method="post" class="form">
+            <label class="field"><span class="lbl">Customer</span><select name="CustomerId" required><option value="">Choose a customer</option>
+                @foreach (var c in Model.Customers) { <option value="@c.I("customer_id")" selected="@(f.CustomerId == c.I("customer_id"))">@c.S("customer_name") (@c.S("username"))@(c.S("account_status") == "Blacklisted" ? ", blacklisted" : "")</option> }</select></label>
+            <field label="Promo code" name="PromoCode" value="@f.PromoCode" required="true" maxlength="30" />
+            <fieldset><legend>Discount</legend>
+                <label class="pick"><input type="radio" name="IsPercentage" value="false" checked="@(!f.IsPercentage)"><span>Fixed amount in EGP</span></label>
+                <label class="pick"><input type="radio" name="IsPercentage" value="true" checked="@f.IsPercentage"><span>Percentage<small>1 to 100</small></span></label></fieldset>
+            <field label="Amount" name="Amount" type="number" value="@(f.Amount?.ToString())" required="true" min="0.01" step="0.01" />
+            <field label="Valid until" name="Expiry" type="date" value="@Ui.Iso(f.Expiry)" required="true" min="@Ui.Iso(DateTime.Today)" />
+            <button class="btn">Issue voucher</button>
+        </form></section>
+</div>

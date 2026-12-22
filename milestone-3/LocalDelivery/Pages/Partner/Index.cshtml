@@ -1,0 +1,57 @@
+@page
+@model LocalDelivery.Pages.Partner.IndexModel
+@{ ViewData["Title"] = "My business"; var b = Model.Business; var f = Model.F; }
+@if (b is not null)
+{
+    <section class="hero">
+        <div class="row between"><h1>@b.S("business_name")</h1>@Ui.Badge(b.S("status"))</div>
+        <p class="lead">@switch (b.S("status"))
+        {
+            case "Pending": <text>Waiting for an admin to approve it. You can already add products; customers see them once it is approved.</text> break;
+            case "Active": <text>Your business is open to customers in @b.S("zone_name").</text> break;
+            case "Suspended": <text>Suspended: @b.S("suspension_reason"). Customers cannot find it, and products cannot be added or reactivated. Solve this with the administration to be reinstated.</text> break;
+            case "Rejected": <text>An admin rejected this registration. Correct the details below and register again.</text> break;
+        }</p>
+        <dl><div><dt>Type</dt><dd>@b.S("business_type")</dd></div><div><dt>Zone</dt><dd>@b.S("zone_name")</dd></div><div><dt>Hours</dt><dd>@Ui.Hours(b)</dd></div><div><dt>Promised delivery</dt><dd>@b.I("expected_delivery_time") min</dd></div></dl>
+        <div class="row"><a class="btn" asp-page="Products">Manage my products</a><a class="btn quiet" asp-page="Performance">See my performance</a></div>
+    </section>
+}
+else { <div><h1>Register your business</h1><p class="lead">An admin checks it first. You see the decision here on your home page.</p></div> }
+
+@if (b is null || b.S("status") == "Rejected")
+{
+    <section class="card"><h2>@(b is null ? "Business details" : "Register again")</h2>
+        @if (Model.Error is not null) { <div class="note bad" role="alert">@Model.Error</div><br> }
+        <form method="post" asp-page-handler="Register" class="form">
+            <div class="cols"><field label="Business name" name="Name" value="@f.Name" required="true" maxlength="100" />
+            <label class="field"><span class="lbl">Zone</span><partial name="_ZoneSelect" model='(Model.Zones, f.ZoneId)' /></label></div>
+            <field label="Description" name="Description" value="@f.Description" maxlength="255" />
+            <div class="cols"><field label="Opening hour" name="Opening" type="time" value="@(f.Opening is { } o ? Ui.Hour(o) : "")" required="true" />
+            <field label="Closing hour" name="Closing" type="time" value="@(f.Closing is { } c ? Ui.Hour(c) : "")" required="true" hint="The same as the opening hour means open 24 hours" />
+            <field label="Expected delivery time (minutes)" name="Minutes" type="number" value="@(f.Minutes?.ToString())" required="true" min="1" max="1440" /></div>
+            <div class="cols"><field label="Phone" name="Phone" type="tel" value="@f.Phone" pattern="[0-9]{11}" maxlength="11" inputmode="numeric" hint="11 digits" title="11 digits" />
+            <field label="Website" name="Website" value="@f.Website" maxlength="255" /></div>
+            <fieldset><legend>Type of business</legend><div class="cols">
+                <label class="pick"><input type="radio" name="Type" value="Restaurant" checked="@(f.Type != "Pharmacy")"><span>Restaurant</span></label>
+                <label class="pick"><input type="radio" name="Type" value="Pharmacy" checked="@(f.Type == "Pharmacy")"><span>Pharmacy</span></label></div></fieldset>
+            <div class="cols" data-when="Type=Restaurant"><field label="Cuisine" name="Cuisine" value="@f.Cuisine" required="true" maxlength="50" /><field label="Food category" name="FoodCategory" value="@f.FoodCategory" required="true" maxlength="50" /></div>
+            <div data-when="Type=Pharmacy"><field label="Pharmacy type" name="PharmacyType" value="@f.PharmacyType" required="true" maxlength="50" hint="For example Retail or Hospital" /></div>
+            <button class="btn">@(b is null ? "Register business" : "Register again")</button>
+        </form></section>
+}
+else
+{
+    <div class="grid">
+        <section class="card"><h2>Update hours and website</h2><form method="post" asp-page-handler="Update" class="form">
+            <div class="cols"><field label="Opening hour" name="opening" type="time" value="@Ui.Hour(b.T("opening_hour"))" required="true" /><field label="Closing hour" name="closing" type="time" value="@Ui.Hour(b.T("closing_hour"))" required="true" /></div>
+            <field label="Website" name="website" value="@b.S("link_website")" maxlength="255" hint="Leave empty to keep the current one" /><button class="btn">Save changes</button></form></section>
+        <section class="card"><h2>Phone numbers</h2><div class="stack">
+            @if (Model.Phones.Count == 0) { <p class="muted">No phone number yet.</p> } else { <ul class="chips">@foreach (var p in Model.Phones) { <li class="chip num">@p.S("phone")</li> }</ul> }
+            <form method="post" asp-page-handler="Phone" class="form"><field label="Add a phone number" name="phone" type="tel" required="true" pattern="[0-9]{11}" maxlength="11" inputmode="numeric" hint="11 digits" title="11 digits" /><button class="btn quiet">Add phone</button></form></div></section>
+        <section class="card"><h2>Registered details</h2><dl class="bill">
+            <div><dt class="muted">Description</dt><dd style="white-space:normal">@(b.Null("description") ? "—" : b.S("description"))</dd></div>
+            @if (b.S("business_type") == "Restaurant") { <div><dt class="muted">Cuisine</dt><dd>@b.S("cuisine_type")</dd></div><div><dt class="muted">Food category</dt><dd>@b.S("food_category")</dd></div> }
+            else { <div><dt class="muted">Pharmacy type</dt><dd>@b.S("pharmacy_type")</dd></div> }
+        </dl></section>
+    </div>
+}

@@ -1,0 +1,36 @@
+@page "{id:int}"
+@model LocalDelivery.Pages.Customer.BusinessModel
+@{ var b = Model.B; var name = b.S("business_name"); ViewData["Title"] = name; var pic = Ui.Pic(b.S("tag"), name, b.S("business_type")); var mine = b.S("zone_name") == Model.Me.S("active_zone"); }
+<div class="cover" aria-hidden="true"><span class="orb xl">@pic</span></div>
+<section class="storehead"><div class="row between"><h1>@name</h1>
+    <form method="post" asp-page-handler="Favorite"><input type="hidden" name="itemId" value="@b.I("business_id")"><input type="hidden" name="type" value="Business"><input type="hidden" name="isFavorite" value="@(Model.IsFavorite ? "true" : "false")"><button class="heart wide @(Model.IsFavorite ? "on" : "")">@Ui.Icon("heart")@(Model.IsFavorite ? "Favorite" : "Add to favorites")</button></form></div>
+    @if (!b.Null("description")) { <p class="muted">@b.S("description")</p> }
+    <ul class="facts"><li>@Ui.Badge(b.S("status") != "Active" ? "Not taking orders" : b.B("is_open_now") ? "Open now" : "Closed now")</li><li>@Ui.Icon("star")@(b.Null("avg_rating") ? "No ratings yet" : $"{b.D("avg_rating"):0.0} ({b.I("ratings_count")})")</li><li>@Ui.Icon("clock")@b.I("expected_delivery_time") min</li><li>@Ui.Icon("scooter")@Ui.Money(b.D("delivery_fee")) delivery</li><li>@Ui.Icon("store")@Ui.Hours(b)</li><li>@Ui.Icon("pin")@b.S("zone_name")</li>
+        @foreach (var p in Model.Phones) { <li class="num">@Ui.Icon("phone")@p.S("phone")</li> } @if (!b.Null("link_website")) { <li>@Ui.Icon("globe")@b.S("link_website")</li> }</ul></section>
+@if (!mine) { <div class="note">This business does not deliver to your active address@(Model.HasAddress ? $" in {Model.Me.S("active_zone")}" : ""). <a asp-page="Addresses">Change your active address</a> to one in @b.S("zone_name") to order.</div> }
+else if (b.S("status") == "Active" && !b.B("is_open_now")) { <div class="note">Closed right now. You can fill your cart and check out during the opening hours.</div> }
+<div class="split" style="display:flex;flex-wrap:wrap">
+<div class="stack" style="flex:3 1 520px">
+    @if (Model.Products.Count == 0) { <div class="empty">@Ui.Icon("bag")<p>No product is available right now.</p></div> }
+    @foreach (var g in Model.Products.GroupBy(p => p.S("category")))
+    {
+        <section class="sec"><h2>@g.Key</h2><div class="goods">
+        @foreach (var p in g)
+        {
+            var fav = Model.Favorites.Contains(p.I("product_id")); var d = p.D("discount_amount");
+            <article class="good1"><div><h3>@p.S("product_name")</h3><p class="muted small">@p.S("description")</p><p class="price">@Ui.Money(p.D("final_price")) @if (d > 0) { <s>@Ui.Money(p.D("price"))</s> }</p>@if (d > 0) { <p class="off">Save @Ui.Money(d)</p> }</div>
+                <div class="pic"><span aria-hidden="true">@Ui.Pic(p.S("product_name"), g.Key)</span><form method="post" asp-page-handler="Favorite"><input type="hidden" name="itemId" value="@p.I("product_id")"><input type="hidden" name="type" value="Product"><input type="hidden" name="isFavorite" value="@(fav ? "true" : "false")"><button class="heart @(fav ? "on" : "")" aria-label="@(fav ? "Remove from favorites" : "Add to favorites"): @p.S("product_name")">@Ui.Icon("heart")</button></form></div>
+                @if (Model.CartId is not null) { <partial name="_AddForm" model='(p.I("product_id"), p.S("product_name"))' /> }</article>
+        }</div></section>
+    }
+</div>
+<aside class="card stack sticky" style="flex:1 1 300px"><h2>Your cart</h2>
+    @if (!Model.HasAddress) { <p class="muted">Add an address to start a cart.</p><a class="btn" asp-page="Addresses">Add an address</a> }
+    else if (Model.CartId is null) { <p class="muted">You have no cart for @Model.Me.S("active_address") yet. Create one to add products.</p><form method="post" asp-page-handler="CreateCart"><button class="btn wide">Create a cart</button></form> }
+    else if (Model.CartItems.Count == 0) { <p class="muted">Your cart is empty. Add something delicious.</p> }
+    else
+    {
+        <dl class="bill">@foreach (var i in Model.CartItems) { <div><dt>@i.I("quantity") × @i.S("product_name")</dt><dd>@Ui.Money(i.D("line_total"))</dd></div> }<div class="sum"><dt>Subtotal</dt><dd>@Ui.Money(Model.CartItems.Sum(i => i.D("line_total")))</dd></div></dl>
+        <a class="btn wide" asp-page="Checkout">Go to checkout</a><a class="btn quiet wide" asp-page="Cart">View cart</a>
+    }</aside>
+</div>

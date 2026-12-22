@@ -1,0 +1,20 @@
+@page
+@model LocalDelivery.Pages.Admin.RidersModel
+@{ ViewData["Title"] = "Riders"; var top = Model.Top; var max = top.Count == 0 ? 0 : top.Max(r => r.I("completed_delivery_count")); }
+<h1>Who are the best riders, and who is falling behind?</h1>
+<partial name="_Period" model='(Model.From, Model.To)' />
+@if (Model.From <= Model.To)
+{
+    <p class="answer">@Model.Verdict</p>
+    <section class="card"><h2>Top riders of the period</h2>
+        @if (top.Count == 0) { <p class="muted">No deliveries were completed in this period. Choose a longer one.</p> }
+        else { <div class="bars">@foreach (var r in top) { <div class="barline" style="grid-template-columns:180px 1fr"><span class="barname">@r.I("rider_rank"). @r.S("rider_name")</span>@Ui.Bar(r.I("completed_delivery_count"), max, Ui.Plural(r.I("completed_delivery_count"), "delivery").Replace("deliverys", "deliveries"))</div> }</div> }
+    </section>
+    <section class="card"><h2>All riders, all time</h2><div class="tablewrap"><table><thead><tr><th>Rider</th><th>Zone</th><th class="r">Completed deliveries</th><th>Rating</th><th></th></tr></thead><tbody>
+        @foreach (var r in Model.All)
+        {
+            var behind = Model.Behind(r);
+            <tr><td><b>@r.S("rider_name")</b></td><td>@r.S("zone_name")</td><td class="r">@r.I("completed_deliveries")</td><td>@Ui.Stars(r, "avg_rating")</td><td>@if (behind is not null) { <span class="badge stop">@Ui.Icon("down")@behind</span> }</td></tr>
+        }
+    </tbody></table></div></section>
+}

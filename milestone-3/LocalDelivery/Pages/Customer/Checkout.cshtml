@@ -1,0 +1,38 @@
+@page
+@model LocalDelivery.Pages.Customer.CheckoutModel
+@{ ViewData["Title"] = "Checkout"; var wallet = Model.Me.D("wallet_balance"); }
+<div><h1>What exactly will I pay, and why?</h1><p class="lead">Delivering to <b>@Model.Me.S("active_address"), @Model.Me.S("active_zone")</b></p></div>
+@foreach (var p in Model.Problems) { <div class="note bad" role="alert">@p</div> }
+<div class="split" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
+    <section class="card stack"><h2>How the total is built</h2>
+        <dl class="bill">
+        @foreach (var g in Model.Items.GroupBy(i => i.S("business_name")))
+        {
+            <div class="head"><dt>@g.Key</dt><dd>@Ui.Money(g.Sum(i => i.D("line_total")))</dd></div>
+            @foreach (var i in g) { <div class="sub"><dt>@i.I("quantity") × @i.S("product_name") at @Ui.Money(i.D("unit_price"))</dt><dd>@Ui.Money(i.D("line_total"))</dd></div> }
+            <div class="sub"><dt>Delivery from @g.Key</dt><dd>@Ui.Money(Model.ZoneFee)</dd></div>
+        }
+        <div class="head"><dt>Products</dt><dd>@Ui.Money(Model.Subtotal)</dd></div>
+        <div><dt>Delivery fees <span class="muted">(@Model.Businesses × @Ui.Money(Model.ZoneFee) in @Model.Me.S("active_zone"))</span></dt><dd>@Ui.Money(Model.Fees)</dd></div>
+        @if (Model.Voucher is { } v) { <div class="save"><dt>Voucher @v.S("promo_code") (@(v.B("is_percentage") ? Ui.Num(v.D("amount")) + "% of the products" : Ui.Money(v.D("amount")) + " off the products"))</dt><dd>− @Ui.Money(Model.Discount)</dd></div> }
+        <div class="sum"><dt>You pay</dt><dd>@Ui.Money(Model.Total)</dd></div>
+        </dl>
+        <form method="get" class="form"><input type="hidden" name="method" value="@Model.Method" data-keep-method><label class="field"><span class="lbl">Voucher <em>optional</em></span><select name="voucher" data-auto><option value="">No voucher</option>
+            @foreach (var o in Model.Vouchers) { <option value="@o.I("voucher_id")" selected="@(Model.Voucher?.I("voucher_id") == o.I("voucher_id"))">@o.S("promo_code"): @(o.B("is_percentage") ? Ui.Num(o.D("amount")) + "%" : Ui.Money(o.D("amount"))), until @Ui.Date(o.Dt("expiry_date"))</option> }</select></label>
+            <noscript><button class="btn quiet">Apply voucher</button></noscript></form>
+    </section>
+    <section class="card stack"><h2>Payment</h2>
+        <form method="post" class="form">
+            <input type="hidden" name="voucher" value="@Model.Voucher?.I("voucher_id")"><input type="hidden" name="shownTotal" value="@Model.Total.ToString("0.00")">
+            <fieldset><legend>Payment method</legend>
+                <label class="pick"><input type="radio" name="method" value="Cash" required checked="@(Model.Method == "Cash")"><span>Cash<small>Pay the rider when it arrives</small></span></label>
+                <label class="pick"><input type="radio" name="method" value="Card" checked="@(Model.Method == "Card")"><span>Card<small>@(Model.Cards.Count == 0 ? "No saved card yet" : "One of your saved cards")</small></span></label>
+                <label class="pick"><input type="radio" name="method" value="Wallet" checked="@(Model.Method == "Wallet")"><span>Wallet<small>Balance @Ui.Money(wallet)@(wallet < Model.Total ? ", not enough for this order" : $", {Ui.Money(wallet - Model.Total)} left after this order")</small></span></label>
+            </fieldset>
+            <div data-when="method=Card">@if (Model.Cards.Count == 0) { <p class="note">Save a card first. <a asp-page="Cards">Add a card</a></p> } else {
+                <label class="field"><span class="lbl">Card</span><select name="cardId" required><option value="">Choose a card</option>@foreach (var c in Model.Cards) { <option value="@c.I("card_id")">•••• @c.S("last_four_digits"), @c.S("card_holder_name")@(c.Dt("expiration_date") < DateTime.Today ? ", expired" : "")</option> }</select></label> }</div>
+            <button class="btn wide big">Confirm and pay @Ui.Money(Model.Total)</button>
+        </form>
+        <p><a asp-page="Cart">Back to my cart</a></p>
+    </section>
+</div>

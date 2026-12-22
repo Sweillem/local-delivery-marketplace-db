@@ -1,0 +1,6 @@
+@model (List<Row> Categories, string Current)
+<nav class="cats" aria-label="Product categories">@foreach (var c in Model.Categories)
+{
+    var n = c.S("category");
+    <a asp-page="/Customer/Browse" asp-route-category="@n" asp-route-q="" aria-current="@(n == Model.Current ? "true" : null)"><span class="" aria-hidden="true">@Ui.Pic(n)</span>@n</a>
+}</nav>

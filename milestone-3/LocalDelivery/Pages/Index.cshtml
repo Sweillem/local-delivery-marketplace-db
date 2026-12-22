@@ -1,0 +1,15 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Local delivery"; }
+<div class="mast"><span class="logo"><partial name="_Logo" /></span><span class="muted small">Restaurants and pharmacies near you</span></div>
+@if (Model.Signin && User.Identity?.IsAuthenticated != true) { <div class="flash bad" role="alert" style="margin-bottom:16px">@Ui.Icon("alert")<span>That page opens only for a signed-in user. Choose your account type below and log in.</span></div> }
+<section class="splash"><div class="in">
+    <div><h1>Your neighborhood, with you at the door.</h1><p>Food, medicine and more from the businesses around you, tracked all the way.</p><a class="btn big" asp-page="/Login" asp-route-type="Customer">Order now</a></div>
+    <div class="stage" aria-hidden="true"><img src="~/img/logo.svg" alt="" asp-append-version="true">@foreach (var i in new[] { "pizza", "sushi", "cake", "pill", "bag", "bowl" }) { <span class="orb">@Ui.Icon(i)</span> }</div>
+</div></section>
+<div class="doors">
+    <section class="door"><span class="orb sm">@Ui.Icon("bag")</span><h2>Customer</h2><p>Order and track every step.</p><div class="row"><a class="btn" asp-page="/Login" asp-route-type="Customer">Log in</a><a class="btn quiet" asp-page="/Register" asp-route-type="Customer">Register</a></div></section>
+    <section class="door"><span class="orb sm">@Ui.Icon("store")</span><h2>Partner</h2><p>Sell from your restaurant or pharmacy.</p><div class="row"><a class="btn" asp-page="/Login" asp-route-type="Partner">Log in</a><a class="btn quiet" asp-page="/Register" asp-route-type="Partner">Register</a></div></section>
+    <section class="door"><span class="orb sm">@Ui.Icon("scooter")</span><h2>Rider</h2><p>Deliver and earn in your zone.</p><div class="row"><a class="btn" asp-page="/Login" asp-route-type="Rider">Log in</a><a class="btn quiet" asp-page="/Register" asp-route-type="Rider">Register</a></div></section>
+    <section class="door"><span class="orb sm">@Ui.Icon("shield")</span><h2>Admin</h2><p>Run the platform and its zones.</p><div class="row"><a class="btn" asp-page="/Login" asp-route-type="Admin">Log in</a></div></section>
+</div>

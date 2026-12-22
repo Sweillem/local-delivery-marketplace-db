@@ -1,0 +1,3 @@
+@model string
+@{ var (icon, text) = Model switch { "Partner" => ("store", "Your shop, in every home around you."), "Rider" => ("scooter", "Your zone, your hours, your earnings."), "Admin" => ("shield", "Every zone, running as it should."), _ => ("bag", "With you, from order to door.") }; }
+<div class="gateart"><span class="orb xl">@Ui.Icon(icon)</span><p>@text</p></div>

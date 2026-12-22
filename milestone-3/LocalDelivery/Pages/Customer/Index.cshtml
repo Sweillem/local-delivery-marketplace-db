@@ -1,0 +1,24 @@
+@page
+@model LocalDelivery.Pages.Customer.IndexModel
+@{ ViewData["Title"] = "Home"; var me = Model.Me; }
+<section class="hello"><div><h1>Hi @me.S("customer_name"), what are you craving?</h1>
+    <dl><div><dt>@Ui.Icon("pin")Active address</dt><dd>@(Model.HasAddress ? $"{me.S("active_address")}, {me.S("active_zone")}" : "No address yet")</dd></div><div><dt>@Ui.Icon("wallet")Wallet balance</dt><dd class="num">@Ui.Money(me.D("wallet_balance"))</dd></div><div><dt>@Ui.Icon("user")Account</dt><dd><a asp-page="Addresses">Addresses</a>, <a asp-page="Cards">cards</a></dd></div></dl></div><span class="orb xl">@Ui.Icon("scooter")</span></section>
+@if (!Model.HasAddress) { <div class="empty">@Ui.Icon("bag")<p>Add an address to see the businesses that deliver to you.</p><a class="btn" asp-page="Addresses">Add an address</a></div> }
+@if (Model.Parts.Count > 0)
+{
+    <section class="card stack"><div class="sechead"><h2>On the way to you</h2><a asp-page="Orders">All orders</a></div>
+    @foreach (var p in Model.Parts) { <div class="stack tight"><div class="row between"><h3><a asp-page="Order" asp-route-id="@p.I("order_id")">@p.S("business_name")</a></h3><partial name="_Eta" model="p" /></div>@Ui.Journey(p)</div> }
+    </section>
+}
+@if (Model.HasAddress)
+{
+    <section class="sec"><div class="sechead"><h2>Browse by category</h2><a asp-page="Browse">See all</a></div><partial name="_Cats" model='(Model.Categories, (string)null)' /></section>
+    <section class="sec"><h2>Delivering to @me.S("active_zone")</h2>
+    @if (Model.Stores.Count == 0) { <div class="empty">@Ui.Icon("bag")<p>No business delivers to @me.S("active_zone") yet. Try another address.</p><a class="btn quiet" asp-page="Addresses">Change address</a></div> } else { <partial name="_BusinessCards" model="Model.Stores" /> }</section>
+}
+@if (Model.Recommended.Count > 0)
+{
+    <section class="sec"><div class="sechead"><h2>Recommended for you</h2><a asp-page="Favorites">Favorites and more</a></div><div class="stores">
+    @foreach (var p in Model.Recommended.Take(4)) { <article class="store"><div class="pic" style="height:120px"><span aria-hidden="true">@Ui.Pic(p.S("product_name"), p.S("category"))</span></div><div class="meta"><h3><a asp-page="Business" asp-route-id="@p.I("business_id")">@p.S("product_name")</a></h3><b class="num">@Ui.Money(p.D("final_price"))</b></div><p>@p.S("business_name")</p></article> }
+    </div></section>
+}

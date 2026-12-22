@@ -1,0 +1,7 @@
+@model (DateTime From, DateTime To)
+<form method="get" class="row base">
+    <label class="field"><span class="lbl">From</span><input type="date" name="from" value="@Ui.Iso(Model.From)" required></label>
+    <label class="field"><span class="lbl">To</span><input type="date" name="to" value="@Ui.Iso(Model.To)" required></label>
+    <button class="btn">Show period</button>
+</form>
+@if (Model.From > Model.To) { <div class="note bad" role="alert">The first date is after the second one. Choose a From date that is not later than the To date.</div> }

@@ -1,0 +1,24 @@
+@page
+@model LocalDelivery.Pages.Admin.ZonesModel
+@{ ViewData["Title"] = "Zones"; }
+<div><h1>Zones</h1><p class="lead">The fee is charged once for every business in an order. A new fee applies to new orders only.</p></div>
+<div class="@(Model.IsSuper ? "split" : "stack")">
+    <section class="card tablewrap"><table><thead><tr><th>Zone</th><th class="r">Delivery fee</th>@if (Model.IsSuper) { <th>New fee (EGP)</th> }</tr></thead><tbody>
+    @foreach (var z in Model.Zones)
+    {
+        <tr><td><b>@z.S("zone_name")</b></td><td class="r">@Ui.Money(z.D("delivery_fee"))</td>
+        @if (Model.IsSuper)
+        {
+            <td><form method="post" asp-page-handler="Fee" class="row"><input type="hidden" name="zoneId" value="@z.I("zone_id")"><input class="narrow" type="number" name="fee" min="0" max="99999999" step="0.01" required aria-label="New fee for @z.S("zone_name")"><button class="btn sm quiet">Change fee</button></form></td>
+        }
+        </tr>
+    }
+    </tbody></table></section>
+    @if (Model.IsSuper)
+    {
+        <section class="card"><h2>Create a zone</h2><form method="post" asp-page-handler="Create" class="form">
+            <field label="Zone name" name="name" required="true" maxlength="50" />
+            <field label="Delivery fee (EGP)" name="fee" type="number" required="true" min="0" max="99999999" step="0.01" />
+            <button class="btn">Create zone</button></form></section>
+    }
+</div>

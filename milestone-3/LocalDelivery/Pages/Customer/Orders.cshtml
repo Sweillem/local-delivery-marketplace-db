@@ -1,0 +1,18 @@
+@page
+@model LocalDelivery.Pages.Customer.OrdersModel
+@{ ViewData["Title"] = "My orders"; }
+<h1>Where is my order, and when will it arrive?</h1>
+@if (Model.Items.Count == 0) { <div class="empty">@Ui.Icon("bag")<p>You have no orders yet.</p><a class="btn" asp-page="Browse">Browse businesses</a></div> }
+@foreach (var o in Model.Items.Where(Model.IsActive))
+{
+    <section class="card stack"><div class="row between"><h2><a asp-page="Order" asp-route-id="@o.I("order_id")">Order #@o.I("order_id")</a> <span class="muted small">@Ui.Stamp(o.Dt("order_date"))</span></h2>@Ui.Badge(o.S("status"))</div>
+    @foreach (var p in Model.Parts.Where(p => p.I("order_id") == o.I("order_id"))) { <div class="stack tight"><div class="row between"><h3>@p.S("business_name")</h3><partial name="_Eta" model="p" /></div>@Ui.Journey(p)</div> }
+    <div class="row between"><span class="muted">@Ui.Plural(o.I("number_of_suborders"), "part"), @Ui.Money(o.D("total_amount")), @o.S("payment_method")</span><a class="btn sm quiet" asp-page="Order" asp-route-id="@o.I("order_id")">Open order</a></div></section>
+}
+@{ var past = Model.Items.Where(o => !Model.IsActive(o)).ToList(); }
+@if (past.Count > 0)
+{
+    <section class="card tablewrap"><h2>Past orders</h2><table><thead><tr><th>Order</th><th>Date</th><th>Zone</th><th>Status</th><th class="r">Parts</th><th class="r">Discount</th><th class="r">Total</th><th>Paid with</th><th class="r">Refunded</th><th></th></tr></thead><tbody>
+    @foreach (var o in past) { <tr><td><b>#@o.I("order_id")</b></td><td>@Ui.Date(o.Dt("order_date"))</td><td>@o.S("zone_name")</td><td>@Ui.Badge(o.S("status"))</td><td class="r">@o.I("number_of_suborders")</td><td class="r">@(o.D("discount_amount") > 0 ? Ui.Money(o.D("discount_amount")) : "—")</td><td class="r">@Ui.Money(o.D("total_amount"))</td><td>@o.S("payment_method")</td><td class="r">@(o.D("refunded_amount") > 0 ? Ui.Money(o.D("refunded_amount")) : "—")</td><td class="r"><a asp-page="Order" asp-route-id="@o.I("order_id")">Open</a></td></tr> }
+    </tbody></table></section>
+}

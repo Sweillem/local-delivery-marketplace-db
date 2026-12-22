@@ -1,0 +1,22 @@
+@page
+@model LocalDelivery.Pages.Rider.DeliveriesModel
+@{ ViewData["Title"] = "Active deliveries"; }
+<h1>What do I do next?</h1>
+@if (Model.Items.Count == 0) { <div class="empty">@Ui.Icon("bag")<p>You have no active deliveries. @(Model.Me.B("is_available") ? "New orders in your zone appear here." : "Start taking deliveries on your home page to get new ones.")</p><a class="btn quiet" asp-page="Index">Go to home</a></div> }
+else
+{
+    <p class="answer">@Model.Next</p>
+    @foreach (var d in Model.Items)
+    {
+        var picked = d.S("status") == "Picked Up";
+        <section class="card stack">
+            <div class="row between"><h2 class="iconed">@d.S("business_name")@Ui.Icon("arrow")@d.S("customer_name")</h2>@Ui.Badge(d.S("status"))</div>
+            @Ui.Journey(d)
+            <div class="row between">
+                <div><p>@(picked ? "Deliver to" : "Pick up from " + d.S("business_name") + ", then deliver to") <b>@d.S("address_description")</b>, @d.S("zone_name")</p><p class="muted small">Order #@d.I("order_id"), assigned @Ui.Stamp(d.Dt("assigned_at"))</p></div>
+                @if (picked) { <form method="post" asp-page-handler="Delivered"><input type="hidden" name="id" value="@d.I("delivery_id")"><button class="btn big">Mark as delivered</button></form> }
+                else { <form method="post" asp-page-handler="Picked"><input type="hidden" name="id" value="@d.I("delivery_id")"><button class="btn big">Mark as picked up</button></form> }
+            </div>
+        </section>
+    }
+}

@@ -1,0 +1,29 @@
+@page
+@model LocalDelivery.Pages.Partner.PerformanceModel
+@{ ViewData["Title"] = "Performance"; var max = Model.Sales.Count == 0 ? 0 : Model.Sales.Max(s => s.D("revenue_per_product")); var fb = Model.Feedback; }
+<h1>Which products bring my revenue, and what do customers think?</h1>
+@if (Model.Business is null) { <div class="empty">@Ui.Icon("bag")<p>Register your business first to see how it performs.</p><a class="btn" asp-page="Index">Register my business</a></div> }
+else
+{
+    <partial name="_Period" model='(Model.From, Model.To)' />
+    @if (Model.From <= Model.To)
+    {
+        <p class="answer">@Model.Verdict</p>
+        <section class="card"><h2>Revenue by product</h2>
+        @if (Model.Sales.Count == 0) { <p class="muted">Nothing was sold in this period. Choose a longer one.</p> }
+        else
+        {
+            <div class="tablewrap"><table><thead><tr><th>Product</th><th>Revenue</th><th class="r">Units sold</th><th class="r">Share</th></tr></thead><tbody>
+            @foreach (var s in Model.Sales) { <tr><td><b>@s.S("product_name")</b></td><td>@Ui.Bar(s.D("revenue_per_product"), max, Ui.Money(s.D("revenue_per_product")))</td><td class="r">@s.I("units_sold")</td><td class="r">@Ui.Pct(s.D("revenue_per_product"), Model.Total)</td></tr> }
+            </tbody><tfoot><tr><td>Total</td><td>@Ui.Money(Model.Total)</td><td class="r">@Model.Sales.Sum(s => s.I("units_sold"))</td><td></td></tr></tfoot></table></div>
+        }</section>
+    }
+    <div class="grid">
+        <section class="card"><h2>Ratings, all time</h2>
+            @if (fb.I("number_of_feedbacks") == 0) { <p class="muted">No customer has rated you yet.</p> }
+            else { <p class="bigrate">@Ui.Icon("star")@fb.D("avg_rating").ToString("0.0")</p><p class="muted">@Ui.Plural(fb.I("number_of_feedbacks"), "rating")</p> @Ui.StarBreakdown(fb) }</section>
+        <section class="card"><h2>What customers wrote</h2>
+            @if (Model.Comments.Count == 0) { <p class="muted">No comments yet.</p> }
+            <ul>@foreach (var c in Model.Comments) { <li class="item"><div><h3>@c.S("headline")</h3>@if (!c.Null("description")) { <p>@c.S("description")</p> }<p class="muted small">@Ui.Date(c.Dt("feedback_date"))</p></div><span class="stars">@Ui.Icon("star") @c.I("rating")</span></li> }</ul></section>
+    </div>
+}

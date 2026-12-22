@@ -1,0 +1,33 @@
+@page
+@model LocalDelivery.Pages.Admin.AdminsModel
+@{ ViewData["Title"] = "Admins"; var f = Model.F; }
+<h1>Admins</h1>
+<div class="split">
+    <section class="card"><h2>All admins</h2><div class="tablewrap"><table>
+        <thead><tr><th>Name</th><th>Role</th><th>Zone</th><th>Assign or move to a zone</th></tr></thead>
+        <tbody>
+        @foreach (var a in Model.Items)
+        {
+            <tr><td><b>@a.S("admin_name")</b><small>@a.S("username")</small></td><td>@a.S("role")</td><td>@(a.Null("zone_name") ? "—" : a.S("zone_name"))</td><td>
+            @if (a.S("role") == "Zone Admin")
+            {
+                <form method="post" asp-page-handler="Assign" class="row"><input type="hidden" name="adminId" value="@a.I("admin_id")">
+                    <select name="zoneId" required aria-label="Zone for @a.S("admin_name")" style="width:auto"><option value="">Choose a zone</option>@foreach (var z in Model.Zones) { <option value="@z.I("zone_id")" selected="@(z.S("zone_name") == a.S("zone_name"))">@z.S("zone_name")</option> }</select>
+                    <button class="btn sm quiet">Move</button></form>
+            }
+            else { <span class="muted small">All zones</span> }
+            </td></tr>
+        }
+        </tbody></table></div></section>
+    <section class="card"><h2>Create an admin</h2>
+        @if (Model.Error is not null) { <div class="note bad" role="alert">@Model.Error</div><br> }
+        <form method="post" asp-page-handler="Create" class="form">
+            <partial name="_AccountFields" model="f" />
+            <fieldset><legend>Role</legend>
+                <label class="pick"><input type="radio" name="Role" value="Zone Admin" checked="@(f.Role != "Super Admin")"><span>Zone Admin<small>Works in one zone</small></span></label>
+                <label class="pick"><input type="radio" name="Role" value="Super Admin" checked="@(f.Role == "Super Admin")"><span>Super Admin<small>Manages the whole platform</small></span></label>
+            </fieldset>
+            <div data-when="Role=Zone Admin"><label class="field"><span class="lbl">Zone</span><partial name="_ZoneSelect" model='(Model.Zones, f.ZoneId)' /></label></div>
+            <button class="btn">Create admin</button>
+        </form></section>
+</div>

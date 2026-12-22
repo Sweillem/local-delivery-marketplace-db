@@ -1,0 +1,18 @@
+@page
+@model LocalDelivery.Pages.Customer.CardsModel
+@{ ViewData["Title"] = "My cards"; var f = Model.F; }
+<h1>My cards</h1>
+<div class="split">
+    <section class="card">@if (Model.Items.Count == 0) { <p class="muted">You have no saved card. Add one to pay by card at checkout.</p> }
+    <ul class="row">@foreach (var c in Model.Items)
+    {
+        <li class="plastic @(c.Dt("expiration_date") < DateTime.Today ? "old" : "")"><b>@(c.Dt("expiration_date") < DateTime.Today ? "Expired" : "Saved card")</b><span class="no num">•••• •••• •••• @c.S("last_four_digits")</span><span>@c.S("card_holder_name")<br><small>Valid until @Ui.Date(c.Dt("expiration_date"))</small></span></li>
+    }</ul></section>
+    <section class="card"><h2>Add a card</h2>
+        @if (Model.Error is not null) { <div class="note bad" role="alert">@Model.Error</div><br> }
+        <form method="post" class="form" autocomplete="off">
+            <field label="Card number" name="Number" value="" required="true" pattern="[0-9]{16}" maxlength="16" inputmode="numeric" hint="16 digits without spaces" title="16 digits without spaces" autocomplete="off" />
+            <field label="Name on the card" name="Holder" value="@f.Holder" required="true" maxlength="100" />
+            <field label="Valid until" name="Expiry" type="date" value="@Ui.Iso(f.Expiry)" required="true" min="@Ui.Iso(DateTime.Today)" />
+            <button class="btn">Save card</button></form></section>
+</div>
